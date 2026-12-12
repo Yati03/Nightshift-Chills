@@ -1,0 +1,23 @@
+# keys and secrets
+*.pem
+*.key
+id_*
+!*.pub
+.env
+.npmrc
+*.secret
+# QNX VM build output (passwords, ssh host keys, disk images)
+qnxvm/
+local/
+*.img
+*.vmdk
+*.qcow2
+# QNX SDP and binaries (licensed)
+qnx800/
+qnx-runtime/
+*.so
+*.so.*
+# node
+node_modules/
+# machine-specific
+.sdp

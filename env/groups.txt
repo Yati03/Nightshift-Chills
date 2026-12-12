@@ -1,0 +1,1 @@
+yati03 adm cdrom sudo dip plugdev users libvirt kvm docker

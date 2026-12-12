@@ -1,0 +1,9 @@
+date: 2026-12-11
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+wsl kernel: 6.6.87.2-microsoft-standard-WSL2
+qemu: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+qcc: cc: targets available in /home/yati03/qnx800/host/linux/x86_64/etc/qcc: 	12.2.0,gcc_ntoaarch64le_gpp 
+QNX_HOST=/home/yati03/qnx800/host/linux/x86_64
+QNX_TARGET=/home/yati03/qnx800/target/qnx
+openqnx/oss commit: cae667717da10d8355782a7d42e75631f2df7a01
+oss .sdp: version=8.0.6

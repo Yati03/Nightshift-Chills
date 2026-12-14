@@ -1,0 +1,20 @@
+{
+  "id": "breathing",              
+  "hook": "patient-view",             
+  "title": "...", "description": "...",
+  "prefetch": {                        
+    "Patient": "Patient/{{context.patientId}}",
+    "Observation": "Observation?patient={{context.patientId}}"
+  },
+  "_config": {
+    "cards": [{
+      "conditionExpression": "TooFast",     
+      "card": {
+        "summary": "Fast breathing",
+        "indicator": "warning",             
+        "detail": "${Message}"              
+      }
+    }],
+    "cql": { "library": { "id": "FastBreathingCheck", "version": "1.0.0" } } 
+  }
+}

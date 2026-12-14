@@ -1,0 +1,18 @@
+{
+  "hook": "patient-view",
+  "hookInstance": "test-1",
+  "context": { "patientId": "yann" },    
+  "prefetch": {
+    "Patient": {
+      "resourceType": "Patient",
+      "id": "yann",                      
+      "birthDate": "2001-04-12"
+    },
+    "Observation": [
+      { "resourceType": "Observation", "status": "final",
+        "code": { "coding": [{ "system": "http://loinc.org", "code": "9279-1" }] },
+        "subject": { "reference": "Patient/yann" },        
+        "valueQuantity": { "value": 17, "unit": "/min", "system": "http://unitsofmeasure.org", "code": "/min" } }
+    ]
+  }
+}

@@ -66,7 +66,7 @@ CQLS=~/cql-services
 mkdir -p $CQLS/config/libraries/sepsis $CQLS/config/libraries/FHIRHelpers
 cp cql/sepsis/BedsideSepsisFHIRv401.cql cql/sepsis/BedsideSepsisFHIRv401.json $CQLS/config/libraries/sepsis/
 cp cql/sepsis/sepsis.json $CQLS/config/hooks/
-cp ../AHRQ-CDS-Connect-CQL-SERVICES/config/libraries/breathing/FHIRHelpers.* $CQLS/config/libraries/FHIRHelpers/
+cp ../test-CDS-Connect/config/libraries/breathing/FHIRHelpers.* $CQLS/config/libraries/FHIRHelpers/
 scp -r $CQLS root@$QNX_IP:/data/cql-services
 ssh root@$QNX_IP '. /data/oss/etc/oss-env.sh && cd /data/cql-services && npm install --omit=dev'
 ```

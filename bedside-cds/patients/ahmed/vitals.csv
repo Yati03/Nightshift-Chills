@@ -1,0 +1,9 @@
+# Simulated vital signs for the monitor: one row per checkpoint, minutes in between are blended.
+# '-' means the sensor is not reporting. A '-' also covers the minutes between it and the
+# previous row, so put a row with a value just before the minute the sensor fails.
+# The last row matches the vital signs in records.json.
+minute,heart_rate,systolic_bp,resp_rate,gcs,spo2,temp
+0,80,122,16,15,97,37.2
+24,91,113,19,15,96,37.9
+25,92,112,19,-,96,37.9
+45,105,105,22,-,95,38.4

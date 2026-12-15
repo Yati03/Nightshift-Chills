@@ -1,0 +1,236 @@
+{
+  "hook": "patient-view",
+  "hookInstance": "test-maria-1",
+  "context": {
+    "userId": "Device/bedside-monitor-1",
+    "patientId": "maria"
+  },
+  "prefetch": {
+    "Patient": {
+      "resourceType": "Patient",
+      "id": "maria",
+      "name": [
+        {
+          "given": [
+            "Maria"
+          ],
+          "family": "Lopez"
+        }
+      ],
+      "gender": "female",
+      "birthDate": "1991-05-02"
+    },
+    "Observation": [
+      {
+        "resourceType": "Observation",
+        "id": "maria-rr",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "9279-1",
+              "display": "Respiratory rate"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/maria"
+        },
+        "effectiveDateTime": "2026-12-10T09:45:00Z",
+        "valueQuantity": {
+          "value": 14,
+          "unit": "breaths/min",
+          "system": "http://unitsofmeasure.org",
+          "code": "/min"
+        }
+      },
+      {
+        "resourceType": "Observation",
+        "id": "maria-spo2",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "59408-5",
+              "display": "Oxygen saturation in Arterial blood by Pulse oximetry"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/maria"
+        },
+        "effectiveDateTime": "2026-12-10T09:45:00Z",
+        "valueQuantity": {
+          "value": 98,
+          "unit": "%",
+          "system": "http://unitsofmeasure.org",
+          "code": "%"
+        }
+      },
+      {
+        "resourceType": "Observation",
+        "id": "maria-sbp",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8480-6",
+              "display": "Systolic blood pressure"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/maria"
+        },
+        "effectiveDateTime": "2026-12-10T09:45:00Z",
+        "valueQuantity": {
+          "value": 122,
+          "unit": "mmHg",
+          "system": "http://unitsofmeasure.org",
+          "code": "mm[Hg]"
+        }
+      },
+      {
+        "resourceType": "Observation",
+        "id": "maria-hr",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8867-4",
+              "display": "Heart rate"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/maria"
+        },
+        "effectiveDateTime": "2026-12-10T09:45:00Z",
+        "valueQuantity": {
+          "value": 72,
+          "unit": "beats/min",
+          "system": "http://unitsofmeasure.org",
+          "code": "/min"
+        }
+      },
+      {
+        "resourceType": "Observation",
+        "id": "maria-gcs",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "9269-2",
+              "display": "Glasgow coma score total"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/maria"
+        },
+        "effectiveDateTime": "2026-12-10T09:45:00Z",
+        "valueQuantity": {
+          "value": 15,
+          "unit": "score",
+          "system": "http://unitsofmeasure.org",
+          "code": "{score}"
+        }
+      },
+      {
+        "resourceType": "Observation",
+        "id": "maria-temp",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8310-5",
+              "display": "Body temperature"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/maria"
+        },
+        "effectiveDateTime": "2026-12-10T09:45:00Z",
+        "valueQuantity": {
+          "value": 36.8,
+          "unit": "C",
+          "system": "http://unitsofmeasure.org",
+          "code": "Cel"
+        }
+      }
+    ],
+    "Condition": [],
+    "MedicationRequest": [],
+    "Procedure": [],
+    "Encounter": [],
+    "MedicationStatement": [],
+    "MedicationDispense": []
+  }
+}

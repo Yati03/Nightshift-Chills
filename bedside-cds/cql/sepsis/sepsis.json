@@ -1,0 +1,58 @@
+{
+  "id": "sepsis",
+  "hook": "patient-view",
+  "title": "Bedside sepsis guidance (prototype)",
+  "description": "Called by the bedside gateway when its alarm starts. Scores NEWS2 from the live vital signs, checks for signs of infection, and returns sepsis guidance based on NICE NG253 and the Surviving Sepsis Campaign 2021. Prototype, not clinically validated.",
+  "prefetch": {
+    "Patient": "Patient/{{context.patientId}}",
+    "Observation": "Observation?patient={{context.patientId}}",
+    "Condition": "Condition?patient={{context.patientId}}",
+    "MedicationRequest": "MedicationRequest?patient={{context.patientId}}"
+  },
+  "_config": {
+    "cards": [
+      {
+        "conditionExpression": "HighRisk",
+        "card": {
+          "summary": "${HighSummary}",
+          "indicator": "critical",
+          "detail": "${Detail}",
+          "source": {
+            "label": "NICE NG253 (suspected sepsis, 2024) and Surviving Sepsis Campaign 2021",
+            "url": "https://www.nice.org.uk/guidance/ng253"
+          }
+        }
+      },
+      {
+        "conditionExpression": "ModerateRisk",
+        "card": {
+          "summary": "${ModerateSummary}",
+          "indicator": "warning",
+          "detail": "${Detail}",
+          "source": {
+            "label": "NICE NG253 (suspected sepsis, 2024) and Surviving Sepsis Campaign 2021",
+            "url": "https://www.nice.org.uk/guidance/ng253"
+          }
+        }
+      },
+      {
+        "conditionExpression": "IncompleteData",
+        "card": {
+          "summary": "${IncompleteSummary}",
+          "indicator": "warning",
+          "detail": "${IncompleteDetail}",
+          "source": {
+            "label": "NEWS2, Royal College of Physicians 2017",
+            "url": "https://www.rcp.ac.uk/resources/national-early-warning-score-news-2/"
+          }
+        }
+      }
+    ],
+    "cql": {
+      "library": {
+        "id": "BedsideSepsisFHIRv401",
+        "version": "1.0.0"
+      }
+    }
+  }
+}

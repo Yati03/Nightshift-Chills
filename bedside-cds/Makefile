@@ -17,14 +17,14 @@ QNX_LIBS  = -lsocket          # on QNX, socket functions live in libsocket
 # What each program is made of
 TRANSPORT = common/transport.c
 SAFETY    = safety/safety.c
-CDS       = cds/http.c cds/fhir.c cds/cards.c
+CDS       = cds/http.c cds/fhir.c cds/cards.c cds/json.c
 
 SRC_monitor     = monitor/monitor.c $(TRANSPORT)
 SRC_gateway     = gateway/gateway.c gateway/advice.c $(SAFETY) $(CDS) $(TRANSPORT)
 SRC_cqlcall     = tools/cqlcall.c $(CDS)
 SRC_test_safety = tests/test_safety.c $(SAFETY)
-SRC_test_cards  = tests/test_cards.c cds/cards.c
-SRC_test_fhir   = tests/test_fhir.c cds/fhir.c
+SRC_test_cards  = tests/test_cards.c cds/cards.c cds/json.c
+SRC_test_fhir   = tests/test_fhir.c cds/fhir.c cds/json.c
 
 PROGRAMS = monitor gateway cqlcall test_safety test_cards test_fhir
 TESTS    = test_safety test_cards test_fhir

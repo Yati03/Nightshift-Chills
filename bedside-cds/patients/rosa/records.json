@@ -1,0 +1,354 @@
+{
+  "hook": "patient-view",
+  "hookInstance": "test-rosa-1",
+  "context": {
+    "userId": "Device/bedside-monitor-1",
+    "patientId": "rosa"
+  },
+  "prefetch": {
+    "Patient": {
+      "resourceType": "Patient",
+      "id": "rosa",
+      "name": [
+        {
+          "given": [
+            "Rosa"
+          ],
+          "family": "Bianchi"
+        }
+      ],
+      "gender": "female",
+      "birthDate": "1952-07-21"
+    },
+    "Observation": [
+      {
+        "resourceType": "Observation",
+        "id": "rosa-rr",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "9279-1",
+              "display": "Respiratory rate"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/rosa"
+        },
+        "effectiveDateTime": "2026-12-10T09:45:00Z",
+        "valueQuantity": {
+          "value": 21,
+          "unit": "breaths/min",
+          "system": "http://unitsofmeasure.org",
+          "code": "/min"
+        }
+      },
+      {
+        "resourceType": "Observation",
+        "id": "rosa-spo2",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "59408-5",
+              "display": "Oxygen saturation in Arterial blood by Pulse oximetry"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/rosa"
+        },
+        "effectiveDateTime": "2026-12-10T09:45:00Z",
+        "valueQuantity": {
+          "value": 96,
+          "unit": "%",
+          "system": "http://unitsofmeasure.org",
+          "code": "%"
+        }
+      },
+      {
+        "resourceType": "Observation",
+        "id": "rosa-sbp",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8480-6",
+              "display": "Systolic blood pressure"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/rosa"
+        },
+        "effectiveDateTime": "2026-12-10T09:45:00Z",
+        "valueQuantity": {
+          "value": 104,
+          "unit": "mmHg",
+          "system": "http://unitsofmeasure.org",
+          "code": "mm[Hg]"
+        }
+      },
+      {
+        "resourceType": "Observation",
+        "id": "rosa-hr",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8867-4",
+              "display": "Heart rate"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/rosa"
+        },
+        "effectiveDateTime": "2026-12-10T09:45:00Z",
+        "valueQuantity": {
+          "value": 100,
+          "unit": "beats/min",
+          "system": "http://unitsofmeasure.org",
+          "code": "/min"
+        }
+      },
+      {
+        "resourceType": "Observation",
+        "id": "rosa-gcs",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "9269-2",
+              "display": "Glasgow coma score total"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/rosa"
+        },
+        "effectiveDateTime": "2026-12-10T09:45:00Z",
+        "valueQuantity": {
+          "value": 15,
+          "unit": "score",
+          "system": "http://unitsofmeasure.org",
+          "code": "{score}"
+        }
+      },
+      {
+        "resourceType": "Observation",
+        "id": "rosa-temp",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8310-5",
+              "display": "Body temperature"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/rosa"
+        },
+        "effectiveDateTime": "2026-12-10T09:45:00Z",
+        "valueQuantity": {
+          "value": 38.6,
+          "unit": "C",
+          "system": "http://unitsofmeasure.org",
+          "code": "Cel"
+        }
+      },
+      {
+        "resourceType": "Observation",
+        "id": "rosa-lactate",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2524-7",
+              "display": "Lactate [Moles/volume] in Serum or Plasma"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/rosa"
+        },
+        "effectiveDateTime": "2026-12-10T09:30:00Z",
+        "valueQuantity": {
+          "value": 1.4,
+          "unit": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        }
+      }
+    ],
+    "Condition": [
+      {
+        "resourceType": "Condition",
+        "id": "rosa-cellulitis",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "128045006",
+              "display": "Cellulitis"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/rosa"
+        }
+      },
+      {
+        "resourceType": "Condition",
+        "id": "rosa-heart",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "84114007",
+              "display": "Heart failure"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/rosa"
+        }
+      }
+    ],
+    "MedicationRequest": [
+      {
+        "resourceType": "MedicationRequest",
+        "id": "rosa-metoprolol",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "866924",
+              "display": "Metoprolol Tartrate 25 MG Oral Tablet"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/rosa"
+        }
+      }
+    ],
+    "Procedure": [],
+    "Encounter": [],
+    "MedicationStatement": [],
+    "MedicationDispense": []
+  }
+}

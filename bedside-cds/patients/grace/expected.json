@@ -1,0 +1,23 @@
+{
+  "patient": "grace",
+  "about": "Urinary infection, age 82, confused, low blood pressure, lactate 4.6. NEWS2 13: HIGH risk with possible septic shock.",
+  "service": "sepsis",
+  "expected_cards": [
+    {
+      "indicator": "critical",
+      "summary_contains": [
+        "HIGH risk",
+        "NEWS2 13"
+      ],
+      "detail_contains": [
+        "low temperature",
+        "new confusion",
+        "Lactate 4.6",
+        "possible septic shock",
+        "MAP target 65",
+        "Age 82"
+      ],
+      "detail_not_contains": []
+    }
+  ]
+}

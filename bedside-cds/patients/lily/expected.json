@@ -1,0 +1,18 @@
+{
+  "patient": "lily",
+  "about": "Temperature recorded in Fahrenheit (101.8 F) instead of Celsius. The rule must not misread it, so it counts as missing: NEWS2 5 from the other readings, no infection signs can be confirmed, so an 'incomplete vital signs' card asks for the temperature. (vitals.csv shows '-' because the monitor only sends Celsius.)",
+  "service": "sepsis",
+  "expected_cards": [
+    {
+      "indicator": "warning",
+      "summary_contains": [
+        "Incomplete vital signs",
+        "temperature"
+      ],
+      "detail_contains": [
+        "NEWS2 from the readings present is 5"
+      ],
+      "detail_not_contains": []
+    }
+  ]
+}

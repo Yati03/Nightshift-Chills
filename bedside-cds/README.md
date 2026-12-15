@@ -1,141 +1,134 @@
-# Bedside CDS on QNX: monitor, safety layer, gateway
+# Bedside CDS on QNX
 
-> **Prototype, not a medical device.** The patient is simulated. Not certified.
+> **Prototype, not a medical device.** Patients are simulated. Not certified.
 
-Small C programs that build and run on a Mac (development) and on QNX 8.0 (the real target).
+Simulated bedside monitors send vital signs to a gateway. The gateway scores **NEWS2** on every reading
+(the safety check, instant, no network) and, when a patient's alarm starts, asks **CQL Services** for
+sepsis guidance using **that patient's own record** plus the live readings.
 
 ```
- monitor  --(QNX message / Unix socket on Mac)-->  gateway
- fake vitals                                       1. safety check (qSOFA)  -> reply at once
-                                                   2. on a NEW alarm: FHIR request -> CQL Services
-                                                      -> card text rides on the next reply
+monitor --patient john  ─┐
+monitor --patient grace ─┼─ QNX messages ─▶ gateway: NEWS2 safety check ─▶ reply at once
+monitor --patient rosa  ─┘                     └─ on a new alarm: patients/<name>/records.json
+                                                  + live readings ─▶ CQL Services (sepsis rule)
+                                                  ─▶ card text on that patient's next reply
 ```
 
 | Program | What it does |
 | --- | --- |
-| `monitor` | Fake bedside monitor. Plays a 45-minute patient story (stable, then sepsis) and shows each answer. |
-| `gateway` | Runs the safety check, replies immediately, and asks CQL Services for guidance when the alarm starts. |
-| `cqlcall` | Test tool: sends one request to CQL Services and prints the cards. Lets you test the CQL side without the monitor. |
-| `test_safety`, `test_cards`, `test_fhir` | Unit tests. |
+| `monitor` | One simulated bedside monitor. Plays a patient's `vitals.csv`, with random variation. Run one per terminal. |
+| `gateway` | Serves all monitors at once. NEWS2 safety check, per-patient alarm state, asks CQL Services on a new alarm. |
+| `cqlcall` | Test tool: one request to CQL Services, without a monitor. |
+| `test_safety`, `test_cards`, `test_fhir` | Unit tests (95 checks). |
 
 ## Folder layout
 
 ```
-common/      shared by everything
-  vitals.h        the message format (readings, reply)
-  transport.*     send / receive / reply: QNX messaging on QNX, Unix socket on Mac
-safety/      THE critical part: small, no network, no memory allocation
-  safety.*        qSOFA rule + missing-data handling
-cds/         talking to CQL Services
-  http.*          tiny HTTP client (POST JSON, with timeout)
-  fhir.*          readings -> FHIR Observations in a CDS Hooks request
-  cards.*         reads the cards out of CQL Services' answer
-gateway/
-  gateway.c       main loop: receive -> safety check -> reply -> guidance on new alarm
-  advice.*        decides what to send to CQL Services and turns the answer into text
-monitor/
-  monitor.c       the patient story and the screen output
-tools/
-  cqlcall.c       test tool for the CQL side
+common/      vitals.h (message format), transport.* (QNX messaging on QNX, Unix socket on Mac)
+safety/      the NEWS2 safety check: small, no network, no memory allocation
+cds/         talking to CQL Services: http.*, fhir.* (builds the request), cards.*, json.*
+gateway/     gateway.c (main loop, per-patient state), advice.* (asks CQL Services)
+monitor/     monitor.c (patient story, randomness, screen)
+tools/       cqlcall.c, run-cql-tests.mjs
 tests/       unit tests
-Makefile     make mac / make qnx / make test
+cql/sepsis/  the sepsis rule + hook for CQL Services, with SOURCES.md
+patients/    one folder per patient: records.json, vitals.csv, expected.json
+results/     saved test results
 ```
 
-Rule of thumb: **safety/** must never depend on **cds/**. If CQL Services breaks, the alarm still works.
-
-## Build
+## Build and test
 
 ```sh
-make mac        # everything into build/mac/
-make test       # all unit tests (45 checks)
-make clean
+make mac        # builds into build/mac/
+make test       # 95 unit checks, all must pass
 ```
 
-## Testing, step by step
+## Run several patients at once
 
-Do these in order. Each level only uses things the level before has proven.
-
-### Level 1: unit tests (no server needed)
-```sh
-make test
-```
-Expect `17 of 17`, `12 of 12`, `16 of 16 tests passed`. Save the output: it's test evidence for the write-up.
-
-### Level 2: monitor + gateway, no CQL
-Terminal 1: `./build/mac/gateway`
-Terminal 2: `./build/mac/monitor --fast`
-
-Expect OK until 09:30, WATCH from 09:30, ALARM from 09:36, then a placeholder `Guidance:` line.
-Also try `--missing-gcs` (expect `INCOMPLETE DATA` instead of a false OK).
-
-### Level 3: the CQL side alone, with `cqlcall`
-Start CQL Services first (`npm start` in its folder). Then, from this folder:
+1. **CQL Services** (window 1), with the sepsis rule installed (see `cql/sepsis/README.md`): `npm start`
+2. **Gateway** (window 2), from this folder: `./build/mac/gateway --service sepsis`
+3. **One monitor per patient**, each in its own window, from this folder:
 
 ```sh
-CQLS=~/path/to/AHRQ-CDS-Connect-CQL-SERVICES
-
-# Test A: does the HTTP code work? Send a saved file as-is.
-./build/mac/cqlcall statin-use --file $CQLS/test/examples/hooks/R4/unhealthy_patient.json
-#   expect: HTTP status 200, Cards: 1, the statin recommendation
-#   (same answer as `node client hooks-call`)
-
-# Test D: does CQL Services accept OUR FHIR? Build it from readings.
-./build/mac/cqlcall cond-med-count-r4 --vitals 24,95,15
-#   expect: HTTP 200, Detail: "Test has 1 confirmed conditions and 1 MedicationRequests."
-
-# See exactly what we send (save it, read it, or post it with node client):
-./build/mac/cqlcall x --vitals 24,95,- --print-request > sick-no-gcs.json
-node $CQLS/client hooks-call -e http://localhost:3000/cds-services/cond-med-count-r4 -m sick-no-gcs.json
+./build/mac/monitor --patient john --fast
+./build/mac/monitor --patient grace --fast
+./build/mac/monitor --patient rosa --fast --dropout 0.05
 ```
-`--vitals` order: `RR,SBP,GCS[,HR,SPO2,TEMP]`, and `-` means missing.
 
-### Level 4: the full chain
-Terminal 1 (CQL Services running), Terminal 2:
-```sh
-# Test C: plumbing with a saved file (statin advice: medically wrong for sepsis, but proves the pipe)
-./build/mac/gateway --service statin-use --request-file $CQLS/test/examples/hooks/R4/unhealthy_patient.json
+Start the gateway first. Monitors can be started and stopped at any time.
 
-# Test D: request built from the live readings
-./build/mac/gateway --service cond-med-count-r4
-```
-Terminal 3: `./build/mac/monitor --fast`
+### Monitor options
 
-Expect at 09:37 a `Guidance:` line with the card text. The gateway log shows how long CQL took.
+| Option | Meaning |
+| --- | --- |
+| `--patient <name>` | Play `patients/<name>/vitals.csv`. Without it: the built-in demo patient. |
+| `--fast` | 0.2 s per patient-minute instead of 2 s |
+| `--loop` | Start the story again when it ends |
+| `--no-noise` | No random variation (exactly the CSV values) |
+| `--dropout P` | Each sensor fails a reading with probability P, e.g. `0.05` = 5% |
+| `--seed N` | Repeat exactly the same random run (the seed is printed at the start) |
+| `--patients <folder>` | Where patient folders are (default `patients`) |
 
-### Level 5: failure tests (these are your safety evidence)
-| Test | How | Expect |
+After the story ends, the monitor keeps the last values for 5 more minutes, so guidance asked for on
+the last minute still arrives.
+
+### What the screen shows
+
+| Marker | Level (NEWS2, Royal College of Physicians 2017) | Response |
 | --- | --- | --- |
-| CQL Services down | stop CQL Services (or `--port 3999`), run the chain | Alarm still at 09:36. Guidance: "Detailed guidance unavailable. The alarm stands..." |
-| CQL Services stuck | `cqlcall ... --timeout-ms 800` against a server that never answers | Gives up after 0.8 s, never freezes |
-| Gateway crash | Ctrl+C the gateway mid-run, start it again | Monitor shows `NO CONNECTION TO SAFETY SERVICE`, then recovers by itself |
-| Sensor missing | `monitor --missing-gcs` | `INCOMPLETE DATA`, alarm still fires when 2 signs are present |
+| (blank) | OK, NEWS2 0 / LOW, NEWS2 1–4 | routine / nurse to assess |
+| `  !` | LOW-MEDIUM: a single parameter scores 3 | urgent ward review |
+| ` !!` | MEDIUM: NEWS2 5–6 | urgent clinician review, **CQL asked** |
+| `!!!` | HIGH: NEWS2 7+ | emergency response, **CQL asked again if it went up from MEDIUM** |
+| `  ?` | INCOMPLETE DATA: a reading is missing and the rest don't reach 5 | measure now |
+| `XX` | NO CONNECTION TO SAFETY SERVICE (technical alarm) | check the patient manually |
 
-## When your own sepsis rule exists
+`Guidance for <name>:` lines are the CQL Services card for that patient.
 
-Nothing in the C code changes. Use `--service sepsis` (or whatever `id` your hook file has).
-Your CQL rule must look readings up by the same LOINC codes `cds/fhir.h` sends:
-breathing `9279-1`, systolic `8480-6`, GCS `9269-2`, heart rate `8867-4`, SpO2 `59408-5`, temperature `8310-5`.
-The simulated patient is a 69-year-old man with type 2 diabetes on metoprolol (a beta-blocker),
-so your rule has something to reason about.
+### Gateway behaviour
 
-## On QNX (your friend, in Ubuntu/WSL)
+- One state per patient: alarm active or not, guidance waiting, the patient's record.
+- **Alarm latching:** an alarm stays active until the patient has been below MEDIUM for 5 readings in a
+  row, so values hovering near a limit don't send a new CQL request every minute.
+- **The patient's record is used as is**, except the stored vital signs in `prefetch.Observation`: those
+  are replaced by the live readings, so a sensor that's missing now counts as missing. Labs (lactate),
+  oxygen, conditions and medications are kept.
+- If CQL Services is down or slow (2 s timeout), the alarm still shows, with "Detailed guidance unavailable".
+- If a patient has no `records.json`, the gateway says so in the guidance line. The alarm still works.
+
+## Test the CQL side without monitors
+
+```sh
+node tools/run-cql-tests.mjs --out results/cql-test-results.md      # all 15 patients, expect 15 of 15
+./build/mac/cqlcall sepsis --patient grace --vitals 26,85,13,118,95,35.8
+```
+
+## Adding a patient
+
+Copy a folder in `patients/` and edit:
+- `records.json`: who they are (FHIR, CDS Hooks request format). `context.patientId` and the Patient `id`
+  must equal the folder name.
+- `vitals.csv`: `minute,heart_rate,systolic_bp,resp_rate,gcs,spo2,temp`, one row per checkpoint, `-` for a
+  sensor not reporting. A `-` also covers the minutes since the previous row, so put a row with a value just
+  before the minute a sensor fails.
+- `expected.json`: the cards the test runner should see.
+
+## On QNX
 
 ```sh
 source ~/qnx800/qnxsdp-env.sh
 make qnx
 scp build/qnx/* root@<QNX-IP>:/data/
+scp -r patients root@<QNX-IP>:/data/
 ```
-On QNX: run the three tests first, then `/data/gateway --service ... &` and `/data/monitor --fast`.
-CQL Services runs inside QNX too, so the gateway still talks to `127.0.0.1:3000`.
-
-On QNX, `common/transport.c` uses real QNX message passing (`name_attach`, `MsgSend`,
-`MsgReceive`, `MsgReply`) instead of the Unix socket, and the build links `-lsocket`.
-That half has **not been compiled yet** (no QNX on the Mac). Send any errors back.
+On QNX, run from `/data` so `patients/` is found (or use `--patients /data/patients`). `common/transport.c`
+uses real QNX message passing, which serves several monitors natively. The build links `-lsocket`. The QNX
+half has not been compiled here (no QNX toolchain in this environment).
 
 ## Known limits
 
-- The guidance call happens in the gateway's loop, after the reply. While it runs (about 0.1 s
-  normally, at most `--timeout-ms`), the next reading waits. The current alarm never does.
-  A later improvement is a separate thread for guidance.
-- `cds/cards.c` reads exactly the CDS Hooks card shape, not general JSON.
-- The HTTP client needs a numeric IP (`127.0.0.1`), not a name like `localhost`.
+- The gateway is single-threaded: while it waits for CQL Services (about 0.1 s, at most `--timeout-ms`),
+  other monitors' readings wait too. Their alarms are delayed by that much, never lost.
+- The monitor has no oxygen sensor, so the safety check assumes room air. A patient's record can still say
+  they're on oxygen (Peter), and the CQL rule counts it.
+- SpO2 scale 2 (target 88–92%) is not implemented.

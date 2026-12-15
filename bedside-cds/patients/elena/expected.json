@@ -1,0 +1,19 @@
+{
+  "patient": "elena",
+  "about": "Fever with very fast breathing (26/min = a single 3-point reading). NEWS2 5 (RR 3, pulse 1, temp 1): HIGH risk because one parameter scores 3, even though the total is only 5.",
+  "service": "sepsis",
+  "expected_cards": [
+    {
+      "indicator": "critical",
+      "summary_contains": [
+        "HIGH risk",
+        "NEWS2 5"
+      ],
+      "detail_contains": [
+        "fever",
+        "IV antibiotics within 1 hour"
+      ],
+      "detail_not_contains": []
+    }
+  ]
+}

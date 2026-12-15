@@ -13,12 +13,17 @@
  *   ./cqlcall sepsis --vitals 24,95,-
  *        "-" means that reading is missing
  *
+ *   ./cqlcall sepsis --patient grace --vitals 26,85,13,118,95,35.8
+ *        use patients/grace/records.json (her record, labs, conditions) with
+ *        these live readings in place of the stored ones - exactly what the
+ *        gateway sends for her
+ *
  *   ./cqlcall any --vitals 24,95,15 --print-request
  *        only print the request we would send (to read it, or save it
  *        to a file and try it with node client / curl)
  *
  * --vitals order: RR,SBP,GCS[,HR,SPO2,TEMP]   e.g. 24,95,15,118,93,38.6
- * Other options: --raw (print the whole answer), --host, --port, --timeout-ms
+ * Other options: --raw (print the whole answer), --patients <folder>, --host, --port, --timeout-ms
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -35,8 +40,8 @@ static char response[256 * 1024];
 static void usage(const char *prog)
 {
     fprintf(stderr,
-            "usage: %s <service-id> [--file <json> | --vitals RR,SBP,GCS[,HR,SPO2,TEMP]]\n"
-            "       [--print-request] [--raw] [--host <ip>] [--port <n>] [--timeout-ms <n>]\n",
+            "usage: %s <service-id> [--file <json> | [--patient <name>] [--vitals RR,SBP,GCS[,HR,SPO2,TEMP]]]\n"
+            "       [--patients <folder>] [--print-request] [--raw] [--host <ip>] [--port <n>] [--timeout-ms <n>]\n",
             prog);
 }
 
@@ -71,6 +76,7 @@ int main(int argc, char **argv)
     if (argc < 2 || argv[1][0] == '-') { usage(argv[0]); return 2; }
     const char *service = argv[1];
     const char *file = NULL, *vitals = NULL, *host = "127.0.0.1";
+    const char *patient = NULL, *patients_dir = "patients";
     int port = 3000, timeout_ms = 5000, print_only = 0, raw = 0;
 
     for (int i = 2; i < argc; i++) {
@@ -81,12 +87,14 @@ int main(int argc, char **argv)
         const char *val = argv[++i];
         if      (!strcmp(a, "--file"))       file = val;
         else if (!strcmp(a, "--vitals"))     vitals = val;
+        else if (!strcmp(a, "--patient"))    patient = val;
+        else if (!strcmp(a, "--patients"))   patients_dir = val;
         else if (!strcmp(a, "--host"))       host = val;
         else if (!strcmp(a, "--port"))       port = atoi(val);
         else if (!strcmp(a, "--timeout-ms")) timeout_ms = atoi(val);
         else { usage(argv[0]); return 2; }
     }
-    if (file && vitals) { fprintf(stderr, "use --file or --vitals, not both\n"); return 2; }
+    if (file && (vitals || patient)) { fprintf(stderr, "use --file, or --patient/--vitals, not both\n"); return 2; }
 
     /* Build or load the request. */
     if (file) {
@@ -107,7 +115,22 @@ int main(int argc, char **argv)
                     vitals);
             return 2;
         }
-        if (fhir_build_request(&v, request, sizeof request) < 0) {
+        if (patient) {
+            /* The patient's record from the patients/ folder, live readings swapped in. */
+            static char record[256 * 1024];
+            char path[512], err[200];
+            snprintf(path, sizeof path, "%s/%s/records.json", patients_dir, patient);
+            FILE *f = fopen(path, "rb");
+            if (!f) { perror(path); return 1; }
+            size_t n = fread(record, 1, sizeof record - 1, f);
+            fclose(f);
+            record[n] = '\0';
+            snprintf(v.patient_id, sizeof v.patient_id, "%s", patient);
+            if (fhir_build_from_record(record, &v, request, sizeof request, err, sizeof err) < 0) {
+                fprintf(stderr, "%s: %s\n", path, err);
+                return 1;
+            }
+        } else if (fhir_build_request(&v, request, sizeof request) < 0) {
             fprintf(stderr, "request too big\n");
             return 1;
         }

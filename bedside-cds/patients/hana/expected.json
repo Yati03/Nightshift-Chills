@@ -1,0 +1,20 @@
+{
+  "patient": "hana",
+  "about": "Known urinary infection but NO fever (37.4 C). NEWS2 7 (RR 2, SpO2 2, BP 1, pulse 2): HIGH risk. The infection comes from the record alone, so the card must not mention fever.",
+  "service": "sepsis",
+  "expected_cards": [
+    {
+      "indicator": "critical",
+      "summary_contains": [
+        "HIGH risk",
+        "NEWS2 7"
+      ],
+      "detail_contains": [
+        "infection in the record"
+      ],
+      "detail_not_contains": [
+        "fever"
+      ]
+    }
+  ]
+}

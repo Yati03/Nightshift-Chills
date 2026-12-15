@@ -1,0 +1,18 @@
+{
+  "patient": "nadia",
+  "about": "Fever, oxygen sensor not reporting. NEWS2 only 2 from the readings present: no sepsis card, but an 'incomplete vital signs' card so it is not silently treated as fine.",
+  "service": "sepsis",
+  "expected_cards": [
+    {
+      "indicator": "warning",
+      "summary_contains": [
+        "Incomplete vital signs",
+        "oxygen saturation"
+      ],
+      "detail_contains": [
+        "NEWS2 from the readings present is 2"
+      ],
+      "detail_not_contains": []
+    }
+  ]
+}

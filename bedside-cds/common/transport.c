@@ -108,15 +108,24 @@ void tp_client_close(int conn)
  *
  * Each message is sent as a 4-byte length followed by the bytes,
  * so the other side knows where one message ends.
+ *
+ * Several monitors can be connected at once: the server watches all of
+ * them with poll() and answers whichever sent a message, like QNX's
+ * MsgReceive does natively.
  * ===================================================================== */
 #include <stdio.h>
 #include <signal.h>
 #include <unistd.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 
-static int g_listen = -1;   /* socket the server waits on */
-static int g_client = -1;   /* the client currently connected */
+#define TP_MAX_CLIENTS 32
+
+static int g_listen = -1;                 /* socket the server waits on */
+static int g_clients[TP_MAX_CLIENTS];     /* connected clients, -1 = free slot */
+static int g_clients_ready = 0;           /* g_clients initialised? */
+static int g_next = 0;                    /* where to start looking, for fairness */
 
 static void sock_path(const char *name, struct sockaddr_un *addr)
 {
@@ -178,32 +187,61 @@ int tp_server_open(const char *name)
     sock_path(name, &addr);
     signal(SIGPIPE, SIG_IGN);           /* don't die if a client vanishes */
 
+    for (int i = 0; i < TP_MAX_CLIENTS; i++) g_clients[i] = -1;
+    g_clients_ready = 1;
+
     g_listen = socket(AF_UNIX, SOCK_STREAM, 0);
     if (g_listen == -1) return -1;
     unlink(addr.sun_path);              /* remove a leftover from a crash */
     if (bind(g_listen, (struct sockaddr *)&addr, sizeof addr) == -1) return -1;
-    if (listen(g_listen, 4) == -1) return -1;
+    if (listen(g_listen, 8) == -1) return -1;
     return 0;
 }
 
 int tp_receive(void *buf, size_t len, tp_client_t *who)
 {
+    struct pollfd fds[1 + TP_MAX_CLIENTS];
+    int slot_of[1 + TP_MAX_CLIENTS];
+
     for (;;) {
-        if (g_client == -1) {
-            g_client = accept(g_listen, NULL, NULL);
-            if (g_client == -1) {
-                if (errno == EINTR) continue;
-                return -1;
+        /* Watch the listening socket (new monitors) and every connected monitor. */
+        int n = 0;
+        fds[n].fd = g_listen; fds[n].events = POLLIN; slot_of[n] = -1; n++;
+        for (int k = 0; k < TP_MAX_CLIENTS; k++) {
+            int i = (g_next + k) % TP_MAX_CLIENTS;   /* rotate, so no monitor starves */
+            if (g_clients[i] == -1) continue;
+            fds[n].fd = g_clients[i]; fds[n].events = POLLIN; slot_of[n] = i; n++;
+        }
+
+        if (poll(fds, (nfds_t)n, -1) == -1) {
+            if (errno == EINTR) continue;
+            return -1;
+        }
+
+        /* A new monitor is connecting. */
+        if (fds[0].revents & POLLIN) {
+            int c = accept(g_listen, NULL, NULL);
+            if (c != -1) {
+                int placed = 0;
+                for (int i = 0; i < TP_MAX_CLIENTS && !placed; i++)
+                    if (g_clients[i] == -1) { g_clients[i] = c; placed = 1; }
+                if (!placed) close(c);              /* too many monitors */
             }
         }
-        int n = recv_frame(g_client, buf, len);
-        if (n >= 0) {
-            *who = g_client;
-            return n;
+
+        /* A connected monitor sent something (or went away). */
+        for (int j = 1; j < n; j++) {
+            if (!(fds[j].revents & (POLLIN | POLLHUP | POLLERR))) continue;
+            int i = slot_of[j];
+            int got = recv_frame(g_clients[i], buf, len);
+            if (got >= 0) {
+                *who = g_clients[i];
+                g_next = (i + 1) % TP_MAX_CLIENTS;
+                return got;
+            }
+            close(g_clients[i]);                    /* monitor closed or broke */
+            g_clients[i] = -1;
         }
-        /* Client went away: wait for the next one. */
-        close(g_client);
-        g_client = -1;
     }
 }
 
@@ -216,9 +254,11 @@ void tp_server_close(const char *name)
 {
     struct sockaddr_un addr;
     sock_path(name, &addr);
-    if (g_client != -1) close(g_client);
+    if (g_clients_ready)
+        for (int i = 0; i < TP_MAX_CLIENTS; i++)
+            if (g_clients[i] != -1) { close(g_clients[i]); g_clients[i] = -1; }
     if (g_listen != -1) close(g_listen);
-    g_client = g_listen = -1;
+    g_listen = -1;
     unlink(addr.sun_path);
 }
 

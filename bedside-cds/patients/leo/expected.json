@@ -1,0 +1,6 @@
+{
+  "patient": "leo",
+  "about": "Deteriorating without infection signs (e.g. bleeding after surgery). NEWS2 6, but no fever and no infection in record: the sepsis rule stays silent (the C alarm still fires).",
+  "service": "sepsis",
+  "expected_cards": []
+}

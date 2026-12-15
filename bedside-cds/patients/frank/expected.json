@@ -1,0 +1,19 @@
+{
+  "patient": "frank",
+  "about": "Age 79, temperature 35.0 C (low, a 3-point reading). NEWS2 7 (RR 2, BP 1, pulse 1, temp 3): HIGH risk. Low temperature counts as a sign of infection; age line expected.",
+  "service": "sepsis",
+  "expected_cards": [
+    {
+      "indicator": "critical",
+      "summary_contains": [
+        "HIGH risk",
+        "NEWS2 7"
+      ],
+      "detail_contains": [
+        "low temperature",
+        "Age 79"
+      ],
+      "detail_not_contains": []
+    }
+  ]
+}

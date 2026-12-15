@@ -40,26 +40,33 @@ int advice_init(const advice_config_t *cfg)
     return 0;
 }
 
-int advice_fetch(const vitals_msg_t *v, const safety_result_t *s,
+int advice_fetch(const vitals_msg_t *v, const safety_result_t *s, const char *record,
                  char *out, size_t outlen)
 {
     if (!g_cfg.service) {
         snprintf(out, outlen,
-                 "[placeholder - no CQL service set] qSOFA %d/3. "
+                 "[placeholder - no CQL service set] NEWS2 %d. "
                  "Start the gateway with --service <id> to ask CQL Services.",
                  s->score);
         return 0;
     }
 
-    /* 1. the request: a saved file, or built from the readings */
-    if (!g_request_from_file &&
-        fhir_build_request(v, g_request, sizeof g_request) < 0) {
-        snprintf(out, outlen, "request too big to build");
-        return -1;
+    /* 1. the request: a saved file, the patient's record + live readings,
+     *    or the built-in demo patient + live readings */
+    char path[160], err[200];
+    if (!g_request_from_file) {
+        if (record) {
+            if (fhir_build_from_record(record, v, g_request, sizeof g_request, err, sizeof err) < 0) {
+                snprintf(out, outlen, "guidance unavailable: %s", err);
+                return -1;
+            }
+        } else if (fhir_build_request(v, g_request, sizeof g_request) < 0) {
+            snprintf(out, outlen, "request too big to build");
+            return -1;
+        }
     }
 
     /* 2. send it */
-    char path[160], err[160];
     snprintf(path, sizeof path, "/cds-services/%s", g_cfg.service);
     http_response_t resp;
     if (http_post_json(g_cfg.host, g_cfg.port, path, g_request, g_cfg.timeout_ms,

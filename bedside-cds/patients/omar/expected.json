@@ -1,0 +1,18 @@
+{
+  "patient": "omar",
+  "about": "Deteriorating (NEWS2 6) with the temperature probe not reporting, no infection in record. No sepsis card can be decided, so an 'incomplete vital signs' card says temperature is missing (a missing temperature could hide a fever).",
+  "service": "sepsis",
+  "expected_cards": [
+    {
+      "indicator": "warning",
+      "summary_contains": [
+        "Incomplete vital signs",
+        "temperature"
+      ],
+      "detail_contains": [
+        "NEWS2 from the readings present is 6"
+      ],
+      "detail_not_contains": []
+    }
+  ]
+}

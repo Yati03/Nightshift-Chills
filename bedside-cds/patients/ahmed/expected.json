@@ -1,0 +1,19 @@
+{
+  "patient": "ahmed",
+  "about": "Fever, GCS sensor not reporting. NEWS2 at least 6 from the other readings: MODERATE risk, card lists the missing reading.",
+  "service": "sepsis",
+  "expected_cards": [
+    {
+      "indicator": "warning",
+      "summary_contains": [
+        "moderate risk",
+        "NEWS2 6",
+        "minimum"
+      ],
+      "detail_contains": [
+        "Missing: consciousness (GCS)"
+      ],
+      "detail_not_contains": []
+    }
+  ]
+}

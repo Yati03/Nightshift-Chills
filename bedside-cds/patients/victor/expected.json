@@ -1,0 +1,19 @@
+{
+  "patient": "victor",
+  "about": "Fever, NEWS2 5 with no 3-point reading, but lactate 2.8 mmol/L. HIGH risk because lactate over 2 means poor circulation (NICE).",
+  "service": "sepsis",
+  "expected_cards": [
+    {
+      "indicator": "critical",
+      "summary_contains": [
+        "HIGH risk",
+        "NEWS2 5"
+      ],
+      "detail_contains": [
+        "Lactate 2.8 mmol/L is over 2",
+        "treat as high risk"
+      ],
+      "detail_not_contains": []
+    }
+  ]
+}

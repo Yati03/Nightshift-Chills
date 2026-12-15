@@ -1,0 +1,19 @@
+{
+  "patient": "peter",
+  "about": "Pneumonia, on oxygen 2 L/min. NEWS2 7 (RR 2, SpO2 1, oxygen 2, pulse 1, temp 1): HIGH risk. Tests the oxygen points.",
+  "service": "sepsis",
+  "expected_cards": [
+    {
+      "indicator": "critical",
+      "summary_contains": [
+        "HIGH risk",
+        "NEWS2 7"
+      ],
+      "detail_contains": [
+        "on oxygen",
+        "IV antibiotics within 1 hour"
+      ],
+      "detail_not_contains": []
+    }
+  ]
+}

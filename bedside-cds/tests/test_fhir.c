@@ -71,6 +71,47 @@ int main(void)
     char tiny[200];
     check("buffer too small -> refused (-1)", fhir_build_request(&v, tiny, sizeof tiny) == -1);
 
+    /* ---- From a patient's records.json ---- */
+    const char *record =
+        "{\n  \"hook\": \"patient-view\",\n  \"hookInstance\": \"t-1\",\n"
+        "  \"context\": {\"patientId\": \"zoe\"},\n"
+        "  \"prefetch\": {\n"
+        "    \"Patient\": {\"resourceType\": \"Patient\", \"id\": \"zoe\", \"birthDate\": \"1950-01-01\"},\n"
+        "    \"Observation\": [\n"
+        "      {\"resourceType\": \"Observation\", \"id\": \"old-rr\", \"status\": \"final\",\n"
+        "       \"code\": {\"coding\": [{\"system\": \"http://loinc.org\", \"code\": \"9279-1\"}]},\n"
+        "       \"valueQuantity\": {\"value\": 30, \"code\": \"/min\"}},\n"
+        "      {\"resourceType\": \"Observation\", \"id\": \"zoe-lactate\", \"status\": \"final\",\n"
+        "       \"code\": {\"coding\": [{\"system\": \"http://loinc.org\", \"code\": \"2524-7\"}]},\n"
+        "       \"valueQuantity\": {\"value\": 3.1, \"code\": \"mmol/L\"}}\n"
+        "    ],\n"
+        "    \"Condition\": []\n  }\n}\n";
+    char err[200];
+    vitals_msg_t live = { .type = MSG_VITALS, .seq = 9, .patient_id = "zoe",
+                          .resp_rate = 24, .systolic_bp = 95, .gcs = VITAL_MISSING,
+                          .heart_rate = 118, .spo2 = 93, .temp_c_x10 = 386 };
+    n = fhir_build_from_record(record, &live, buf, sizeof buf, err, sizeof err);
+    check("record: request builds", n > 0);
+    check("record: stored breathing reading (30) removed", strstr(buf, "old-rr") == NULL && strstr(buf, "\"value\":30") == NULL);
+    check("record: live breathing reading (24) added", strstr(buf, "\"value\":24,") != NULL);
+    check("record: lactate lab kept", strstr(buf, "zoe-lactate") != NULL);
+    check("record: 5 live vitals + 1 lab = 6 Observations", count(buf, "\"resourceType\": \"Observation\"") + count(buf, "\"resourceType\":\"Observation\"") == 6);
+    check("record: missing GCS not sent", strstr(buf, "9269-2") == NULL);
+    check("record: live readings point to Patient/zoe", strstr(buf, "\"reference\":\"Patient/zoe\"") != NULL);
+    check("record: rest of the record kept (Condition)", strstr(buf, "\"Condition\": []") != NULL);
+    check("record: braces balance", count(buf, "{") == count(buf, "}"));
+    check("record: brackets balance", count(buf, "[") == count(buf, "]"));
+
+    const char *empty_obs = "{\"context\":{\"patientId\":\"amy\"},\"prefetch\":{\"Patient\":{\"id\":\"amy\"},\"Observation\":[]}}";
+    n = fhir_build_from_record(empty_obs, &live, buf, sizeof buf, err, sizeof err);
+    check("record with empty Observation list: live readings added",
+          n > 0 && count(buf, "\"resourceType\":\"Observation\"") == 5 && count(buf, "[") == count(buf, "]"));
+
+    check("record without prefetch: refused with a reason",
+          fhir_build_from_record("{\"hook\":\"x\"}", &live, buf, sizeof buf, err, sizeof err) == -1 && strstr(err, "prefetch"));
+    check("record: too-small buffer refused",
+          fhir_build_from_record(record, &live, tiny, sizeof tiny, err, sizeof err) == -1);
+
     printf("\n%d of %d tests passed\n", total - failures, total);
     return failures ? 1 : 0;
 }

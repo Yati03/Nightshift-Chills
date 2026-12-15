@@ -1,0 +1,23 @@
+{
+  "patient": "john",
+  "about": "Pneumonia, type 2 diabetes, on metoprolol. NEWS2 8 (RR 2, SpO2 2, BP 2, pulse 1, temp 1): HIGH risk. Pulse only 96 because of the beta-blocker.",
+  "service": "sepsis",
+  "expected_cards": [
+    {
+      "indicator": "critical",
+      "summary_contains": [
+        "HIGH risk",
+        "NEWS2 8"
+      ],
+      "detail_contains": [
+        "fever",
+        "infection in the record",
+        "IV antibiotics within 1 hour",
+        "Type 2 diabetes",
+        "beta-blocker",
+        "assumed room air"
+      ],
+      "detail_not_contains": []
+    }
+  ]
+}

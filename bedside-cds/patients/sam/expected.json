@@ -1,0 +1,6 @@
+{
+  "patient": "sam",
+  "about": "Mild fever only. NEWS2 2 (pulse 1, temperature 1): below 5, so no sepsis card.",
+  "service": "sepsis",
+  "expected_cards": []
+}

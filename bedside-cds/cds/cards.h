@@ -15,7 +15,7 @@ typedef struct {
     int  count;             /* number of cards (0 = no recommendation) */
     char summary[200];      /* first card's summary ("" if none) */
     char indicator[16];     /* first card's indicator: info / warning / critical */
-    char detail[1024];      /* first card's detail ("" if none) */
+    char detail[2048];      /* first card's detail ("" if none) */
 } cards_result_t;
 
 /* Returns 0 on success, -1 if `body` is not a CDS Hooks cards answer. */

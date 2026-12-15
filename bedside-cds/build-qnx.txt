@@ -1,0 +1,21 @@
+mkdir -p build/qnx
+qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra -o build/qnx/monitor monitor/monitor.c common/transport.c -lsocket          
+common/transport.c: In function 'tp_receive':
+common/transport.c:66:32: warning: comparison of integer expressions of different signedness: '_Ssize64t' {aka 'long int'} and 'long unsigned int' [-Wsign-compare]
+   66 |         size_t n = info.msglen < sizeof u ? info.msglen : sizeof u;
+      |                                ^
+common/transport.c:66:45: warning: operand of '?:' changes signedness from '_Ssize64t' {aka 'long int'} to 'long unsigned int' due to unsignedness of other operand [-Wsign-compare]
+   66 |         size_t n = info.msglen < sizeof u ? info.msglen : sizeof u;
+      |                                             ^~~~~~~~~~~
+qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra -o build/qnx/gateway gateway/gateway.c gateway/advice.c safety/safety.c cds/http.c cds/fhir.c cds/cards.c common/transport.c -lsocket          
+common/transport.c: In function 'tp_receive':
+common/transport.c:66:32: warning: comparison of integer expressions of different signedness: '_Ssize64t' {aka 'long int'} and 'long unsigned int' [-Wsign-compare]
+   66 |         size_t n = info.msglen < sizeof u ? info.msglen : sizeof u;
+      |                                ^
+common/transport.c:66:45: warning: operand of '?:' changes signedness from '_Ssize64t' {aka 'long int'} to 'long unsigned int' due to unsignedness of other operand [-Wsign-compare]
+   66 |         size_t n = info.msglen < sizeof u ? info.msglen : sizeof u;
+      |                                             ^~~~~~~~~~~
+qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra -o build/qnx/cqlcall tools/cqlcall.c cds/http.c cds/fhir.c cds/cards.c -lsocket          
+qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra -o build/qnx/test_safety tests/test_safety.c safety/safety.c -lsocket          
+qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra -o build/qnx/test_cards tests/test_cards.c cds/cards.c -lsocket          
+qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra -o build/qnx/test_fhir tests/test_fhir.c cds/fhir.c -lsocket          

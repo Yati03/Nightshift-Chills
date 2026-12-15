@@ -1,0 +1,57 @@
+== test_safety
+PASS  healthy patient                                  level=OK              score=0
+PASS  fast breathing only                              level=WATCH           score=1
+PASS  low blood pressure only                          level=WATCH           score=1
+PASS  confusion only                                   level=WATCH           score=1
+PASS  breathing 21 (just below limit)                  level=OK              score=0
+PASS  breathing 22 (exactly at limit)                  level=WATCH           score=1
+PASS  systolic 101 (just above limit)                  level=OK              score=0
+PASS  systolic 100 (exactly at limit)                  level=WATCH           score=1
+PASS  breathing + low BP                               level=ALARM           score=2
+PASS  breathing + confusion                            level=ALARM           score=2
+PASS  low BP + confusion                               level=ALARM           score=2
+PASS  all three signs                                  level=ALARM           score=3
+PASS  GCS missing, others normal                       level=OK              score=0
+PASS  GCS missing, one sign present                    level=INCOMPLETE DATA score=1
+PASS  GCS missing, two signs present                   level=ALARM           score=2
+PASS  two readings missing                             level=INCOMPLETE DATA score=0
+PASS  all readings missing                             level=INCOMPLETE DATA score=0
+
+17 of 17 tests passed
+
+== test_cards
+PASS  empty card list -> 0 cards
+PASS  empty card list with spaces and newlines
+PASS  one card: summary, indicator, detail copied
+PASS  two cards counted, first one's text kept
+PASS  escaped quotes and newline decoded
+PASS  \u escape decoded (e with accent)
+PASS  a 'summary' inside a nested object is not mistaken for the card's
+PASS  brackets inside text don't confuse the counting
+PASS  very long detail is cut safely, not overflowed
+PASS  error answer (no cards key) is rejected
+PASS  broken JSON is rejected
+PASS  not JSON at all is rejected
+
+12 of 12 tests passed
+
+== test_fhir
+PASS  request builds
+PASS  all six vital signs present
+PASS  breathing uses LOINC 9279-1 with value 24
+PASS  systolic uses LOINC 8480-6 and unit mm[Hg]
+PASS  temperature written as 38.6, not 386
+PASS  patient id matches context
+PASS  all prefetch keys present
+PASS  time is UTC ISO format
+PASS  braces balance
+PASS  brackets balance
+PASS  missing GCS: request still builds
+PASS  missing GCS: only five Observations
+PASS  missing GCS: no GCS code in request
+PASS  missing GCS: no -1 anywhere
+PASS  no readings at all: builds with empty Observation list
+PASS  buffer too small -> refused (-1)
+
+16 of 16 tests passed
+

@@ -21,3 +21,4 @@ qnx-runtime/
 node_modules/
 # machine-specific
 .sdp
+docs/Loinc_2.83/
